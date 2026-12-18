@@ -339,6 +339,9 @@ window.addEventListener("hashchange", mostrarVista);
 
 // ---------- Arranque ----------
 
+// Cambiarla en cada publicación, junto con CACHE en sw.js
+const VERSION = "versión del 18-12-2026";
+
 async function arrancar() {
   try {
     const respuesta = await fetch("locales.json");
@@ -357,13 +360,29 @@ async function arrancar() {
   // En el cartel solo salen A, B y C, pero el centro tiene del A al E
   muelles = [...new Set(["A", "B", "C", "D", "E", ...delCartel.map(l => l.muelle).filter(Boolean)])].sort();
   plantas = [...new Set(delCartel.map(l => l.planta).filter(Boolean))].sort();
+  $("version").textContent = `${delCartel.length} locales del centro · ${VERSION}`;
   actualizar();
   mostrarVista();
 }
 
 arrancar();
 
-// Para que funcione sin conexión
+// Para que funcione sin conexión y se actualice sola
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  // Si ya había una versión guardada y llega otra nueva, se recarga para mostrarla
+  const habiaVersion = Boolean(navigator.serviceWorker.controller);
+  let recargando = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (habiaVersion && !recargando) {
+      recargando = true;
+      location.reload();
+    }
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(registro => {
+    // En el iPhone la app suele volver del segundo plano sin recargarse:
+    // al volver a verla se mira si hay una versión nueva
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") registro.update().catch(() => {});
+    });
+  }).catch(() => {});
 }

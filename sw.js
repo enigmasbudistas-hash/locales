@@ -2,7 +2,7 @@
 // Siempre responde con la copia guardada y, si hay internet, la actualiza
 // por detrás: los cambios se ven la siguiente vez que se abre.
 
-const CACHE = "locales-v4";
+const CACHE = "locales-v5";
 const ARCHIVOS = [
   "./",
   "index.html",
@@ -183,7 +183,7 @@ self.addEventListener("fetch", evento => {
   const peticion = evento.request;
   if (peticion.method !== "GET" || new URL(peticion.url).origin !== location.origin) return;
 
-  const deRed = fetch(peticion).then(respuesta => {
+  const deRed = fetch(peticion.url, { cache: "no-cache" }).then(respuesta => {
     if (respuesta.ok) {
       const copia = respuesta.clone();
       caches.open(CACHE).then(cache => cache.put(peticion, copia));

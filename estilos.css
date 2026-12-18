@@ -379,3 +379,6 @@ h1 {
   .segmentado button.elegido { background: #636366; }
 }
 .segmentado button:first-child { flex: 1.6; }
+
+/* Qué versión de la app y de los datos tiene el teléfono */
+.version { text-align: center; color: var(--gris); font-size: 12px; margin: 20px 0 32px; }
