@@ -72,6 +72,15 @@ const ICONOS = {
   persona: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
 };
 
+/** Logo del restaurante o, si no tiene, la inicial del nombre. */
+function logo(local, clase = "logo") {
+  if (local.logo) {
+    return `<span class="${clase}"><img src="${escapar(local.logo)}" alt="" loading="lazy"></span>`;
+  }
+  const inicial = Array.from(local.nombre.trim())[0] || "?";
+  return `<span class="${clase} inicial" aria-hidden="true">${escapar(inicial.toUpperCase())}</span>`;
+}
+
 function etiqueta(icono, texto, clase) {
   return `<span class="etiqueta ${clase}">${ICONOS[icono]}${escapar(texto)}</span>`;
 }
@@ -86,6 +95,8 @@ function pintarLista() {
 
   $("lista").innerHTML = resultados.map(local => `
     <li><button class="fila" data-id="${escapar(local.id)}">
+      ${logo(local)}
+      <div class="fila-datos">
       <div class="fila-cabeza">
         <span class="fila-nombre">${escapar(local.nombre)}</span>
         ${local.numero ? `<span class="fila-numero">${escapar(local.numero)}</span>` : ""}
@@ -96,6 +107,7 @@ function pintarLista() {
       </div>
       ${esPropio(local) ? `<div class="fila-propio">${ICONOS.persona}${origen(local)}</div>` : ""}
       ${local.notas ? `<div class="fila-notas">${escapar(local.notas)}</div>` : ""}
+      </div>
     </button></li>`).join("");
 
   const nada = !resultados.length && !vacia;
@@ -137,6 +149,7 @@ function tarjeta(titulo, valor, icono, color) {
 }
 
 function pintarDetalle(local) {
+  $("d-logo").innerHTML = local.logo ? logo(local, "logo-grande") : "";
   $("d-nombre").textContent = local.nombre;
   $("d-tarjetas").innerHTML =
     tarjeta("Se accede por el", local.muelle && `Muelle ${local.muelle}`, "camion", "azul") +
@@ -236,6 +249,7 @@ function guardarFormulario() {
     numero: siHay($("f-numero").value),
     notas: siHay($("f-notas").value),
     alias: editando?.alias,
+    logo: editando?.logo,
     reemplaza: delCartelOriginal ? editando.id : editando?.reemplaza,
   };
   const i = propios.findIndex(p => p.id === local.id);

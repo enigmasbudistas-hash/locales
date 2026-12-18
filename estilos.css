@@ -173,6 +173,30 @@ h1 {
 }
 .fila:active { background: var(--campo); }
 
+.fila { display: flex; align-items: center; gap: 12px; }
+.fila-datos { flex: 1; min-width: 0; }
+
+/* Los logos están hechos para fondo blanco: van en una ficha blanca también en modo oscuro */
+.logo, .logo-grande {
+  flex: none;
+  display: block;
+  background: #ffffff;
+  border: 0.5px solid var(--separador);
+  overflow: hidden;
+}
+.logo { width: 56px; height: 44px; border-radius: 10px; padding: 4px; }
+.logo img, .logo-grande img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.logo.inicial {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--gris) 16%, transparent);
+  border: 0;
+  color: var(--secundario);
+  font-size: 20px;
+  font-weight: 600;
+}
+.logo-grande { width: 100%; height: 120px; border-radius: 20px; padding: 16px 24px; margin-top: 4px; }
+
 .fila-cabeza { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
 .fila-nombre { font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .fila-numero { font-size: 12px; color: var(--secundario); font-variant-numeric: tabular-nums; white-space: nowrap; }
